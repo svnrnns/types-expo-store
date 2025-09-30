@@ -1,0 +1,40 @@
+{
+  "name": "types-expo-store",
+  "version": "1.0.2",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "react-native": "dist/index.cjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "tsup",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "license": "MIT",
+  "author": "seven rings (https://twitter.com/svnrnns)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/svnrnns/types-expo-store"
+  },
+  "homepage": "https://github.com/svnrnns/types-expo-store",
+  "bugs": {
+    "url": "https://github.com/svnrnns/types-expo-store/issues"
+  },
+  "peerDependencies": {
+    "expo-secure-store": ">=14.0.0"
+  },
+  "dependencies": {
+    "zod": "^3.22.2"
+  },
+  "devDependencies": {
+    "expo-secure-store": "^15",
+    "tsup": "^7.2.0",
+    "typescript": "^5.2.0"
+  }
+}
