@@ -1,6 +1,7 @@
 {
-  "name": "types-expo-store",
-  "version": "1.0.2",
+  "name": "@svnrnns/typed-expo-store",
+  "private": false,
+  "version": "1.0.0",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -11,6 +12,9 @@
       "require": "./dist/index.cjs"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "clean": "rm -rf dist",
     "build": "tsup",
@@ -20,21 +24,27 @@
   "author": "seven rings (https://twitter.com/svnrnns)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/svnrnns/types-expo-store"
+    "url": "https://github.com/svnrnns/typed-expo-store"
   },
-  "homepage": "https://github.com/svnrnns/types-expo-store",
+  "homepage": "https://github.com/svnrnns/typed-expo-store",
   "bugs": {
-    "url": "https://github.com/svnrnns/types-expo-store/issues"
+    "url": "https://github.com/svnrnns/typed-expo-store/issues"
   },
   "peerDependencies": {
-    "expo-secure-store": ">=14.0.0"
+    "expo-secure-store": ">=14.0.0",
+    "zod": "^4"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": false
+    }
   },
   "dependencies": {
-    "zod": "^3.22.2"
+    "zod": "^4"
   },
   "devDependencies": {
     "expo-secure-store": "^15",
-    "tsup": "^7.2.0",
+    "tsup": "^8.5.1",
     "typescript": "^5.2.0"
   }
 }

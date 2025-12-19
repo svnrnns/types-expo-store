@@ -1,27 +1,26 @@
-# types-expo-store
+# @svnrnns/typed-expo-store
 
-A lightweight. type-safe, Zod-powered wrapper for [expo-secure-store](https://docs.expo.dev/versions/latest/sdk/securestore/) for React Native and Expo apps. Ensures you always get the type you expect from secure storage, with runtime validation, namespaces, and optional expiration.
+A lightweight, type-safe wrapper for [expo-secure-store](https://docs.expo.dev/versions/latest/sdk/securestore/) with optional **Zod** validation for React Native and Expo apps.
 
 ## Features
 
-- **Type Safety**: Validates values with [Zod](https://github.com/colinhacks/zod) schemas.
-- **Async & Sync API**: Use async methods for all real-world usage; sync methods are for compatibility.
-- **Namespaces**: Avoid key collisions by scoping your keys.
-- **Expiration**: Store values with a TTL (time-to-live).
-- **Biometric Support**: Check if biometric authentication is available.
-- **Fallbacks**: Always get a value of the expected type, or your fallback.
+- **Type Safety**: Built for TypeScript with generic types
+- **Optional Zod Validation**: Add schema validation when you need it
+- **Async & Sync API**: Both sync and async methods available
+- **Namespace Support**: Avoid key collisions with prefixed keys
+- **Expiration Support**: Store values with a time-to-live (TTL)
+- **Biometric Support**: Check if biometric authentication is available
+- **Fallback Values**: Ensure a value of the expected type is always retrieved
 
 ## Installation
 
 ```bash
-npm install types-expo-store zod
+npm install @svnrnns/typed-expo-store zod
 ```
 
 ## Important
 
-While you dont need to install the base `expo-secure-store` for this package to work. It's still needed for your project if you want to enable custom plugins like the Android Shared Preferences backup.
-
-e.g
+While you don't need to install `expo-secure-store` directly for this package to work, it's required for your project if you want to enable custom plugins like Android Shared Preferences backup.
 
 ```bash
 npm install expo-secure-store
@@ -35,93 +34,128 @@ npm install expo-secure-store
 ]
 ```
 
-## Usage
+## Quick Start
 
-### 1. Create a TypeSafeStore instance
+### Basic Usage
+
+Create a `TypedStore` instance:
 
 ```ts
-import { TypeSafeStore } from "types-expo-store";
-import * as z from "zod";
+import { TypedStore } from '@svnrnns/typed-expo-store';
 
-const store = new TypeSafeStore();
+const store = new TypedStore();
+
+// Set a value
+store.setItem('theme', 'dark');
+await store.setItemAsync('user', { id: 1, name: 'John' });
+
+// Get a value (returns null if not found)
+const theme = store.getItem('theme'); // 'dark' | null
+const user = await store.getItemAsync<{ id: number; name: string }>('user');
+
+// Get with fallback (returns fallback if not found)
+const locale = store.getItem('locale', 'en'); // 'en' if not found
+
+// Remove a value
+await store.removeItemAsync('theme');
+
+// Check if key exists
+store.itemExists('theme'); // boolean
+await store.itemExistsAsync('theme'); // boolean
 ```
+
+### With Namespace
 
 Use a namespace to prefix keys and avoid conflicts:
 
 ```ts
-const store = new TypeSafeStore("my-app");
+import { TypedStore } from '@svnrnns/typed-expo-store';
+
+const store = new TypedStore('my-app');
+
+store.setItem('theme', 'dark');
+// Stored as 'my-app:theme' in SecureStore
 ```
 
-### 2 Store data
+### With Zod Validation
 
-Store data to the SecureStore using the `set` method:
+Add a Zod schema as the third parameter for type-safe validation:
 
 ```ts
-await storage.setAsync("theme", "dark");
+import { TypedStore } from '@svnrnns/typed-expo-store';
+import { z } from 'zod';
 
-// Or direct method import.
-import { setAsync } from "types-expo-store";
-await setAsync("theme", "dark");
+const store = new TypedStore();
+
+// Get with Zod validation (returns fallback if not found or invalid)
+const themeSchema = z.enum(['light', 'dark']);
+const theme = store.getItem('theme', 'light', themeSchema);
+// Returns 'light' if key 'theme' is not found or fails validation
+
+// Async version
+const userSchema = z.object({ id: z.number(), name: z.string() });
+const user = await store.getItemAsync('user', { id: 0, name: '' }, userSchema);
 ```
 
-### 3. Retrieve values with type safety
+### With Expiration
+
+Set values with a time-to-live (TTL) in milliseconds:
 
 ```ts
-const themeSchema = z.enum(["light", "dark"]);
-const theme = await store.getAsync("theme", "light", themeSchema); // 'dark' or fallback 'light' if invalid or not found
+import { TypedStore } from '@svnrnns/typed-expo-store';
+
+const store = new TypedStore();
+
+// Expires in 1 hour
+await store.setItemWithExpiration('token', 'xxxx', 3600000);
 ```
 
-### 4. Use expiration (TTL)
+### Standalone Functions
+
+You can also import standalone functions:
 
 ```ts
-await store.setAsyncWithExpiration("token", "xxxx", 3600000); // Expires in 1 hour
-const tokenSchema = z.string();
-const token = await store.getAsync("token", "", tokenSchema); // '' if expired or invalid
+import { getItem, getItemAsync, setItem, setItemAsync, setItemWithExpiration, itemExists, itemExistsAsync, removeItemAsync } from '@svnrnns/typed-expo-store';
 ```
 
-### 5. Check existence, remove, and biometric support
+## Examples
+
+Store arrays or complex objects with Zod validation:
 
 ```ts
-// Check if a key exists
-const exists = await store.existsAsync("theme");
-// Remove a key and its content
-await store.removeAsync("theme");
-// Check if biometric support is available
-const canBiometric = store.canUseBiometricAuthentication();
-```
+import { TypedStore } from '@svnrnns/typed-expo-store';
+import { z } from 'zod';
 
-### Extra. Direct default store usage
+const store = new TypedStore();
 
-You can also use the default store via named imports:
+await store.setItemAsync('filters', ['desc', 'price']);
 
-```ts
-import { setAsync, getAsync } from "types-expo-store";
-import * as z from "zod";
-
-await setAsync("user", { id: 1 }, 3600000);
-const userSchema = z.object({ id: z.number() });
-const user = await getAsync("user", { id: 0 }, userSchema);
+const schema = z.array(z.string());
+const filters = await store.getItemAsync('filters', [], schema);
+// Returns ['desc', 'price'] or [] if invalid
 ```
 
 ## API Reference
 
-### Class: `TypeSafeStore`
+### TypedStore
 
-- `constructor(namespace?: string)` — Optionally provide a namespace for all keys.
-- `set<T>(key, value)` — Store a value.
-- `setAsync<T>(key, value)` — Store a value (async).
-- `get<T>(key, fallback, schema)` — Retrieve and validate a value.
-- `getAsync<T>(key, fallback, schema)` — Retrieve and validate a value (async).
-- `setWithAsyncExpiration<T>(key, value, ttl)` — Store a value with expiration (async).
-- `removeAsync(key)` — Remove a key (async).
-- `exists(key)` — Check if a key exists.
-- `existsAsync(key)` — Check if a key exists (async).
-- `canUseBiometricAuthentication()` — Returns whether biometric auth is available.
-- `getNamespace()` / `setNamespace(ns)` — Get/set the current namespace.
-- `static isAvailableAsync()` — Returns whether SecureStore is available on device.
-
-> **Note:** `clear` and `length` are not supported by expo-secure-store and will only log a warning.
-
-## License
+| Method                  | Signature                                                         | Description                                      |
+| ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------ |
+| `setItem`               | `setItem<T>(key: string, value: T): void`                         | Stores a value (sync).                           |
+| `setItemAsync`          | `setItemAsync<T>(key: string, value: T): Promise<void>`           | Stores a value (async).                          |
+| `setItemWithExpiration` | `setItemWithExpiration<T>(key, value, ttl): Promise<void>`        | Stores a value that expires after `ttl` ms.      |
+| `getItem`               | `getItem<T>(key: string): T \| null`                              | Retrieves a value (sync). Returns null if not found. |
+| `getItem`               | `getItem<T>(key: string, fallback: T): T`                         | Retrieves a value with fallback (sync).          |
+| `getItem`               | `getItem<T>(key: string, fallback: T, schema: ZodType<T>): T`     | Retrieves a value with Zod validation (sync).    |
+| `getItemAsync`          | `getItemAsync<T>(key: string): Promise<T \| null>`                | Retrieves a value (async). Returns null if not found. |
+| `getItemAsync`          | `getItemAsync<T>(key: string, fallback: T): Promise<T>`           | Retrieves a value with fallback (async).         |
+| `getItemAsync`          | `getItemAsync<T>(key, fallback, schema): Promise<T>`              | Retrieves a value with Zod validation (async).   |
+| `removeItemAsync`       | `removeItemAsync(key: string): Promise<void>`                     | Removes a key (async).                           |
+| `itemExists`            | `itemExists(key: string): boolean`                                | Checks if a key exists (sync).                   |
+| `itemExistsAsync`       | `itemExistsAsync(key: string): Promise<boolean>`                  | Checks if a key exists (async).                  |
+| `getNamespace`          | `getNamespace(): string \| undefined`                             | Gets the current namespace.                      |
+| `setNamespace`          | `setNamespace(namespace: string): void`                           | Sets a new namespace.                            |
+| `canUseBiometricAuthentication` | `canUseBiometricAuthentication(): boolean`              | Checks if biometric auth is available.           |
+| `static isAvailableAsync` | `isAvailableAsync(): Promise<boolean>`                          | Checks if SecureStore is available on device.    |
 
 MIT License © 2025
